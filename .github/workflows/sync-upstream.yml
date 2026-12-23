@@ -25,11 +25,13 @@ jobs:
         with:
           python-version: '3.x'
       - name: Test synchronization policy
-        run: python scripts/test_sync_upstream.py
+        run: python -B scripts/test_sync_upstream.py
       - name: Merge official upstream
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           python scripts/sync_upstream.py
+      - name: Check Russian documentation
+        run: python scripts/check_docs.py
       - name: Push if upstream changed
         run: git push origin HEAD:refs/heads/master

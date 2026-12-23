@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Merge upstream while preserving fork-owned documentation and CI policy."""
+"""Mirror upstream source while preserving the explicit fork overlay."""
 
 import subprocess
 import sys
@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROTECTED = (
     "README.md",
     "docs/ru",
+    "v2rayN/v2rayN.WebAPI/README.md",
     ".github/workflows",
     "scripts/check_docs.py",
     "scripts/sync_upstream.py",
@@ -16,6 +17,7 @@ PROTECTED = (
     "package-debian-x86.sh",
     "package-rhel-x86.sh",
 )
+SOURCE_PATHS = (".", *(f":(exclude){path}" for path in PROTECTED))
 
 
 def git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -29,40 +31,37 @@ def main() -> int:
     upstream = subprocess.check_output(
         ["git", "rev-parse", "FETCH_HEAD"], cwd=ROOT, text=True
     ).strip()
-    if git("merge-base", "--is-ancestor", upstream, "HEAD", check=False).returncode == 0:
+    bases = subprocess.check_output(
+        ["git", "merge-base", "--all", "HEAD", upstream], cwd=ROOT, text=True
+    ).split()
+    if len(bases) != 1:
+        raise RuntimeError("Expected one shared upstream ancestor")
+    base = bases[0]
+
+    # This fork carries documentation and CI changes only. Never replace
+    # independent source edits or silently accept an incomplete older import.
+    fork_changes = git("diff", "--quiet", base, "HEAD", "--", *SOURCE_PATHS, check=False)
+    if fork_changes.returncode == 1:
+        git("diff", "--name-status", "--no-renames", base, "HEAD", "--", *SOURCE_PATHS)
+        print("Unexpected fork changes outside the protected paths; sync stopped", file=sys.stderr)
+        return 1
+    fork_changes.check_returncode()
+    if base == upstream:
         print("Upstream is already incorporated")
         return 0
 
-    merged = git("merge", "--no-commit", "--no-ff", upstream, check=False)
-    if merged.returncode and not (ROOT / ".git" / "MERGE_HEAD").is_file():
-        raise RuntimeError("Merge could not start")
-
-    changed = subprocess.check_output(
-        ["git", "diff", "--name-only", "-z", "HEAD", "--", *PROTECTED], cwd=ROOT
-    ).split(b"\0")
-    for raw in changed:
-        if not raw:
-            continue
-        path = raw.decode("utf-8", "surrogateescape")
-        exists = git("cat-file", "-e", f"HEAD:{path}", check=False).returncode == 0
-        if exists:
-            git("restore", "--source=HEAD", "--staged", "--worktree", "--", path)
-        else:
-            git("rm", "-f", "--ignore-unmatch", "--", path)
-
-    conflicts = subprocess.check_output(
-        ["git", "diff", "--name-only", "--diff-filter=U", "-z"], cwd=ROOT
-    )
-    if conflicts:
-        print("Unresolved upstream conflicts; no commit or push performed", file=sys.stderr)
+    # Record both parents, then replace the non-overlay tree with upstream's
+    # exact snapshot. This avoids rename/delete conflicts across the overlay.
+    try:
+        git("merge", "--no-commit", "--no-ff", "-s", "ours", upstream)
+        git("restore", f"--source={upstream}", "--staged", "--worktree", "--", *SOURCE_PATHS)
+        git("diff", "--cached", "--exit-code", "--name-status", upstream, "--", *SOURCE_PATHS)
+        git("diff", "--cached", "--exit-code", "--name-status", "HEAD", "--", *PROTECTED)
+        git("commit", "-m", f"Sync upstream v2rayN {upstream[:12]}")
+    except (RuntimeError, subprocess.CalledProcessError):
         git("merge", "--abort", check=False)
-        return 1
-    # Preserve upstream source verbatim, including its whitespace. Conflicts
-    # are checked above; formatting warnings in imported code are non-fatal.
-    if git("diff", "--cached", "--check", check=False).returncode:
-        print("Upstream whitespace warnings reported; importing source unchanged")
-    git("diff", "--cached", "--check", "--", *PROTECTED)
-    git("commit", "-m", f"Merge upstream v2rayN {upstream[:12]}")
+        raise
+    print(f"Imported exact upstream source {upstream}; protected paths preserved")
     return 0
 
 
