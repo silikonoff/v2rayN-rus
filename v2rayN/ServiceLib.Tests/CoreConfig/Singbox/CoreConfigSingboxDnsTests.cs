@@ -286,4 +286,82 @@ public class CoreConfigSingboxDnsTests : CoreConfigSingboxServiceTestsBase
         await fakeDns.inet4_range.Should().BeEqualTo("198.18.0.0/15");
         await fakeDns.inet6_range.Should().BeEqualTo(enableIPv6 && !blockAAAA ? "2001:2::/48" : null);
     }
+
+    [Test]
+    public async Task GenerateClientConfigContent_BareIpv6DnsAddress_ShouldKeepAddressWithoutPort()
+    {
+        var config = CoreConfigTestFactory.CreateConfig(ECoreType.sing_box);
+        config.SimpleDNSItem.DirectDNS = "2001:4860:4860::8888";
+        config.SimpleDNSItem.RemoteDNS = "9.9.9.9";
+        CoreConfigTestFactory.BindAppManagerConfig(config);
+
+        var node = CoreConfigTestFactory.CreateSocksNode(ECoreType.sing_box, "n-main", "main");
+        var context = CoreConfigTestFactory.CreateContext(config, node, ECoreType.sing_box);
+
+        var result = new CoreConfigSingboxService(context).GenerateClientConfigContent();
+
+        await result.Success.Should().BeTrue().Because($"ret msg: {result.Msg}");
+
+        var cfg = JsonUtils.Deserialize<SingboxConfig>(result.Data!.ToString())!;
+        var directServer = cfg.dns?.servers.FirstOrDefault(s => s.tag == Global.SingboxDirectDNSTag);
+        await directServer.Should().NotBeNull();
+        await directServer!.server.Should().BeEqualTo("2001:4860:4860::8888");
+        await directServer.server_port.Should().BeNull();
+    }
+
+    [Test]
+    public async Task GenerateClientConfigContent_AddCommonHostsWithCustomHosts_ShouldNotMutateGlobalPredefinedHosts()
+    {
+        var originalDnsGoogle = Global.PredefinedHosts["dns.google"].ToList();
+        var originalKeys = Global.PredefinedHosts.Keys.ToHashSet(StringComparer.Ordinal);
+        var customHost = $"isolated-{Guid.NewGuid():N}.example.test";
+
+        var config = CoreConfigTestFactory.CreateConfig(ECoreType.sing_box);
+        config.SimpleDNSItem.AddCommonHosts = true;
+        config.SimpleDNSItem.Hosts = $"{customHost} 1.2.3.4\ndns.google 9.9.9.9";
+        CoreConfigTestFactory.BindAppManagerConfig(config);
+
+        var node = CoreConfigTestFactory.CreateSocksNode(ECoreType.sing_box, "n-main", "main");
+        var context = CoreConfigTestFactory.CreateContext(config, node, ECoreType.sing_box);
+
+        var result = new CoreConfigSingboxService(context).GenerateClientConfigContent();
+
+        await result.Success.Should().BeTrue().Because($"ret msg: {result.Msg}");
+        var cfg = JsonUtils.Deserialize<SingboxConfig>(result.Data!.ToString())!;
+        var hostsServer = cfg.dns?.servers.FirstOrDefault(s => s.tag == Global.SingboxHostsDNSTag);
+        await hostsServer.Should().NotBeNull();
+        await hostsServer!.predefined![customHost].SequenceEqual(["1.2.3.4"]).Should().BeTrue();
+        await hostsServer.predefined["dns.google"].SequenceEqual(["9.9.9.9"]).Should().BeTrue();
+
+        await Global.PredefinedHosts.ContainsKey(customHost).Should().BeFalse();
+        await Global.PredefinedHosts["dns.google"].SequenceEqual(originalDnsGoogle).Should().BeTrue();
+        await Global.PredefinedHosts.Keys.ToHashSet(StringComparer.Ordinal).SetEquals(originalKeys).Should().BeTrue();
+    }
+
+    [Test]
+    [Arguments(null)]
+    [Arguments("")]
+    [Arguments(" , ")]
+    public async Task GenerateClientConfigContent_EmptyDnsFields_ShouldFallBackToDefaults(string? dns)
+    {
+        var config = CoreConfigTestFactory.CreateConfig(ECoreType.sing_box);
+        config.SimpleDNSItem.DirectDNS = dns;
+        config.SimpleDNSItem.RemoteDNS = dns;
+        config.SimpleDNSItem.BootstrapDNS = dns;
+        CoreConfigTestFactory.BindAppManagerConfig(config);
+
+        var node = CoreConfigTestFactory.CreateSocksNode(ECoreType.sing_box, "n-main", "main");
+        var context = CoreConfigTestFactory.CreateContext(config, node, ECoreType.sing_box);
+
+        var result = new CoreConfigSingboxService(context).GenerateClientConfigContent();
+
+        await result.Success.Should().BeTrue().Because($"ret msg: {result.Msg}");
+        var cfg = JsonUtils.Deserialize<SingboxConfig>(result.Data!.ToString())!;
+        var tags = cfg.dns?.servers?.Select(s => s.tag).ToList() ?? [];
+        await tags.Should().Contain(Global.SingboxLocalDNSTag);
+        await tags.Should().Contain(Global.SingboxDirectDNSTag);
+        await tags.Should().Contain(Global.SingboxRemoteDNSTag);
+        await tags.Should().Contain(cfg.dns!.final);
+        await tags.Should().Contain(cfg.route.default_domain_resolver!.server);
+    }
 }

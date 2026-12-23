@@ -1024,10 +1024,16 @@
     <value>sing-box Mux Protocol</value>
   </data>
   <data name="TbSettingsMux4RayConcurrency" xml:space="preserve">
-    <value>Xray Mux concurrency</value>
+    <value>Xray Mux maxInnerConns</value>
+  </data>
+  <data name="TbSettingsMux4RayMaxReuseTimes" xml:space="preserve">
+    <value>Xray Mux maxReuseTimes</value>
   </data>
   <data name="TbSettingsMux4RayXudpConcurrency" xml:space="preserve">
-    <value>Xray Mux XUDP concurrency</value>
+    <value>Xray Mux XUDP maxInnerConns</value>
+  </data>
+  <data name="TbSettingsMux4RayXudpMaxReuseTimes" xml:space="preserve">
+    <value>Xray Mux XUDP maxReuseTimes</value>
   </data>
   <data name="TbSettingsMux4RayXudpProxyUDP443" xml:space="preserve">
     <value>Xray Mux XUDP proxy UDP443</value>
@@ -1105,7 +1111,7 @@
     <value>obfs password</value>
   </data>
   <data name="TbRuleMatchingTips" xml:space="preserve">
-    <value>(Domain or IP or Proc Name) and Port and Protocol and Inbound Tag =&gt; Outbound Tag</value>
+    <value>Domain + IP + Proc Name + Port + Protocol + Inbound Tag =&gt; Outbound</value>
   </data>
   <data name="TbAutoScrollToEnd" xml:space="preserve">
     <value>Auto scroll to end</value>
@@ -1821,6 +1827,9 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="MsgInsecureConfiguration" xml:space="preserve">
     <value>Insecure configuration detected: AllowInsecure is enabled but no certificate is provided. This may cause MITM attacks.</value>
   </data>
+  <data name="MsgInsecureXrayNode" xml:space="preserve">
+    <value>Insecure config detected: the VLESS connection to a public address does not use TLS, REALITY, or encryption.</value>
+  </data>
   <data name="TbHy2RealmUrl" xml:space="preserve">
     <value>Realm URL</value>
   </data>
@@ -1988,5 +1997,119 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="MsgCheckUpdateViaGitRefsFailed" xml:space="preserve">
     <value>Git references for {0} are unavailable</value>
+  </data>
+  <data name="TbFinalOutboundTag" xml:space="preserve">
+    <value>Final outbound</value>
+  </data>
+  <data name="RoutingRuleCatchAllNotAllowed" xml:space="preserve">
+    <value>A rule without any condition is not allowed. Set the outbound as the final outbound instead.</value>
+  </data>
+  <data name="RoutingRuleCatchAllMigrated" xml:space="preserve">
+    <value>The catch-all rule was converted to the final outbound.</value>
+  </data>
+  <data name="MsgFinalOutboundNodeNotFound" xml:space="preserve">
+    <value>Final outbound node {0} not found. Fallback to proxy node only.</value>
+  </data>
+  <data name="MsgFinalOutboundNodeWarning" xml:space="preserve">
+    <value>Final outbound node {0} warning: {1}</value>
+  </data>
+  <data name="MsgFinalOutboundNodeError" xml:space="preserve">
+    <value>Final outbound node {0} error: {1}. Fallback to proxy node only.</value>
+  </data>
+  <data name="LvSubscriptionWorkflow" xml:space="preserve">
+    <value>Subscription Update Workflow</value>
+  </data>
+  <data name="LvSubscriptionWorkflowUpdateWithProxy" xml:space="preserve">
+    <value>Update with proxy</value>
+  </data>
+  <data name="LvSubscriptionWorkflowAutoTest" xml:space="preserve">
+    <value>Test real delay after update</value>
+  </data>
+  <data name="LvSubscriptionWorkflowAutoRemoveInvalid" xml:space="preserve">
+    <value>Remove invalid</value>
+  </data>
+  <data name="LvSubscriptionWorkflowAutoSort" xml:space="preserve">
+    <value>Sort by delay</value>
+  </data>
+  <data name="LvSubscriptionWorkflowRun" xml:space="preserve">
+    <value>Run Workflow</value>
+  </data>
+  <data name="LvSubscriptionWorkflowRunTips" xml:space="preserve">
+    <value>The workflow is running in the background, please wait patiently</value>
+  </data>
+  <data name="LvSubscriptionWorkflowCompleted" xml:space="preserve">
+    <value>The workflow has been completed</value>
+  </data>
+  <data name="LvSubscriptionWorkflowSelectNone" xml:space="preserve">
+    <value>Please select a subscription</value>
+  </data>
+  <data name="LvSubscriptionWorkflowNoSubscriptions" xml:space="preserve">
+    <value>No enabled subscriptions</value>
+  </data>
+  <data name="menuRemoveInsecureServer" xml:space="preserve">
+    <value>Remove insecure configs</value>
+  </data>
+  <data name="MsgRemoveInsecureServerResult" xml:space="preserve">
+    <value>{0} insecure configs have been removed</value>
+  </data>
+  <data name="TbRuleConditionHeader" xml:space="preserve">
+    <value>Match Conditions (AND)</value>
+  </data>
+  <data name="TbRuleFieldDomain" xml:space="preserve">
+    <value>Domain</value>
+  </data>
+  <data name="TbRuleFieldIp" xml:space="preserve">
+    <value>IP</value>
+  </data>
+  <data name="TbRuleFieldPort" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="TbRuleFieldNetwork" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="TbRuleFieldProtocol" xml:space="preserve">
+    <value>Protocol</value>
+  </data>
+  <data name="TbRuleFieldInboundTag" xml:space="preserve">
+    <value>Inbound Tag</value>
+  </data>
+  <data name="TbRuleFieldProcess" xml:space="preserve">
+    <value>Process</value>
+  </data>
+  <data name="TbRuleFieldOutboundTag" xml:space="preserve">
+    <value>Outbound Tag</value>
+  </data>
+  <data name="TbRuleFieldAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="TbSettingsMux4Sbox" xml:space="preserve">
+    <value>sing-box Mux setting</value>
+  </data>
+  <data name="TbSettingsMux4SboxMaxConnections" xml:space="preserve">
+    <value>Max connections</value>
+  </data>
+  <data name="TbSettingsMux4SboxMinStreams" xml:space="preserve">
+    <value>Min streams</value>
+  </data>
+  <data name="TbSettingsMux4SboxMaxStreams" xml:space="preserve">
+    <value>Max streams</value>
+  </data>
+  <data name="TbSettingsMux4SboxPadding" xml:space="preserve">
+    <value>Padding</value>
+  </data>
+  <data name="MsgMuxNotSupport4Ray" xml:space="preserve">
+    <value>{0} does not support MUX in Xray, fallback to using ordinary connections</value>
+  </data>
+  <data name="MsgMuxNotSupport4Sbox" xml:space="preserve">
+    <value>{0} does not support MUX in sing-box, fallback to using ordinary connections</value>
+  </data>
+  <data name="MsgMuxMaxStreamsIgnored" xml:space="preserve">
+    <value>MUX uses max_connections mode, max_streams ({0}) will be ignored</value>
+  </data>
+  <data name="MsgMuxMinStreamsRequiresMaxConnections" xml:space="preserve">
+    <value>MUX min_streams ({0}) requires max_connections &gt; 0, it will be ignored</value>
+  </data>
+  <data name="MsgMuxMinStreamsIgnored" xml:space="preserve">
+    <value>MUX uses max_streams mode, min_streams ({0}) will be ignored</value>
   </data>
 </root>

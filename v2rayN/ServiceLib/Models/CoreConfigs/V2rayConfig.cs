@@ -103,6 +103,7 @@ public class Sniffing4Ray
     public bool enabled { get; set; }
     public List<string>? destOverride { get; set; }
     public bool routeOnly { get; set; }
+    public bool? metadataOnly { get; set; }
 }
 
 public class Outbounds4Ray
@@ -118,8 +119,6 @@ public class Outbounds4Ray
     public Outboundsettings4Ray settings { get; set; }
 
     public StreamSettings4Ray streamSettings { get; set; }
-
-    public Mux4Ray mux { get; set; }
 }
 
 public class Outboundsettings4Ray
@@ -175,6 +174,8 @@ public class Outboundsettings4Ray
     public string? password { get; set; }
 
     public bool? uot { get; set; }
+
+    public Mux4Ray? multiplex { get; set; }
 }
 
 public class WireguardPeer4Ray
@@ -187,9 +188,11 @@ public class WireguardPeer4Ray
 public class Mux4Ray
 {
     public bool enabled { get; set; }
-    public int? concurrency { get; set; }
-    public int? xudpConcurrency { get; set; }
+    public int? maxInnerConns { get; set; }
+    public int? xudpMaxInnerConns { get; set; }
     public string? xudpProxyUDP443 { get; set; }
+    public int? maxReuseTimes { get; set; }
+    public int? xudpMaxReuseTimes { get; set; }
 }
 
 public class Response4Ray
@@ -230,8 +233,6 @@ public class Routing4Ray
 
 public class RulesItem4Ray
 {
-    public string? type { get; set; }
-
     public string? port { get; set; }
     public string? network { get; set; }
 

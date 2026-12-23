@@ -44,11 +44,13 @@ public sealed partial class V2rayRuntime
                 Config.CoreBasicItem.DefUserAgent,
                 Config.CoreBasicItem.SendThrough,
                 Config.CoreBasicItem.BindInterface,
-                Config.Mux4RayItem.Concurrency,
-                Config.Mux4RayItem.XudpConcurrency,
-                Config.Mux4RayItem.XudpProxyUDP443,
-                Config.Mux4SboxItem.Protocol,
-                Config.Mux4SboxItem.Padding,
+                Config.Mux4RayUIItem.MaxInnerConns,
+                Config.Mux4RayUIItem.XudpMaxInnerConns,
+                Config.Mux4RayUIItem.XudpProxyUDP443,
+                Config.Mux4RayUIItem.MaxReuseTimes,
+                Config.Mux4RayUIItem.XudpMaxReuseTimes,
+                Config.Mux4SboxUIItem.Protocol,
+                Config.Mux4SboxUIItem.Padding,
                 Config.CoreBasicItem.EnableCacheFile4Sbox,
                 Config.HysteriaItem.UpMbps,
                 Config.HysteriaItem.DownMbps,
@@ -91,7 +93,7 @@ public sealed partial class V2rayRuntime
         Global.Fingerprints.ToArray(),
         Global.UserAgent.ToArray(),
         Global.SingboxMuxs.ToArray(),
-        ["reject", "skip"],
+        Global.XudpProxyUDP443Options.ToArray(),
         Global.FragmentPacketsOptions.ToArray(),
         Global.destOverrideProtocols.ToArray(),
         Global.DomainStrategies.ToArray(),
@@ -334,7 +336,8 @@ public sealed partial class V2rayRuntime
         {
             return OperationView.Fail("core_log_level_invalid", ApiMessageKeys.SettingsInvalidCoreLogLevel);
         }
-        if (input.Mux4RayConcurrency is < 0 or > 1024 || input.Mux4RayXudpConcurrency is < 0 or > 1024
+        if (input.Mux4RayMaxInnerConns is < 0 or > 1024 || input.Mux4RayXudpMaxInnerConns is < 0 or > 1024
+            || input.Mux4RayMaxReuseTimes is < 0 or > 65535 || input.Mux4RayXudpMaxReuseTimes is < 0 or > 65535
             || input.Hy2UpMbps < 0 || input.Hy2DownMbps < 0)
         {
             return OperationView.Fail("core_setting_out_of_range", ApiMessageKeys.SettingsInvalidCoreValue);
@@ -364,11 +367,13 @@ public sealed partial class V2rayRuntime
             Config.CoreBasicItem.DefUserAgent = input.DefUserAgent?.Trim() ?? string.Empty;
             Config.CoreBasicItem.SendThrough = input.SendThrough?.Trim();
             Config.CoreBasicItem.BindInterface = input.BindInterface?.Trim();
-            Config.Mux4RayItem.Concurrency = input.Mux4RayConcurrency is > 0 ? input.Mux4RayConcurrency : null;
-            Config.Mux4RayItem.XudpConcurrency = input.Mux4RayXudpConcurrency is > 0 ? input.Mux4RayXudpConcurrency : null;
-            Config.Mux4RayItem.XudpProxyUDP443 = input.Mux4RayXudpProxyUDP443;
-            Config.Mux4SboxItem.Protocol = input.Mux4SboxProtocol ?? string.Empty;
-            Config.Mux4SboxItem.Padding = input.Mux4SboxPadding;
+            Config.Mux4RayUIItem.MaxInnerConns = input.Mux4RayMaxInnerConns is > 0 ? input.Mux4RayMaxInnerConns : null;
+            Config.Mux4RayUIItem.XudpMaxInnerConns = input.Mux4RayXudpMaxInnerConns is > 0 ? input.Mux4RayXudpMaxInnerConns : null;
+            Config.Mux4RayUIItem.XudpProxyUDP443 = input.Mux4RayXudpProxyUDP443;
+            Config.Mux4RayUIItem.MaxReuseTimes = input.Mux4RayMaxReuseTimes is > 0 ? input.Mux4RayMaxReuseTimes : null;
+            Config.Mux4RayUIItem.XudpMaxReuseTimes = input.Mux4RayXudpMaxReuseTimes is > 0 ? input.Mux4RayXudpMaxReuseTimes : null;
+            Config.Mux4SboxUIItem.Protocol = input.Mux4SboxProtocol.NullIfEmpty();
+            Config.Mux4SboxUIItem.Padding = input.Mux4SboxPadding;
             Config.CoreBasicItem.EnableCacheFile4Sbox = input.EnableCacheFile4Sbox;
             Config.HysteriaItem.UpMbps = input.Hy2UpMbps;
             Config.HysteriaItem.DownMbps = input.Hy2DownMbps;
@@ -660,6 +665,7 @@ public sealed partial class V2rayRuntime
                 item = input;
                 item.Id = string.Empty;
                 item.IsActive = false;
+                item.RuleVersion = RoutingItem.CurrentRuleVersion;
                 var existing = await ConfigDbQuery.RoutingItems() ?? [];
                 item.Sort = item.Sort > 0 ? item.Sort : (existing.MaxBy(route => route.Sort)?.Sort ?? 0) + 1;
             }
@@ -674,20 +680,20 @@ public sealed partial class V2rayRuntime
                 changed = item.Remarks != input.Remarks
                     || item.Url != input.Url
                     || item.Enabled != input.Enabled
-                    || item.Locked != input.Locked
                     || item.CustomIcon != input.CustomIcon
                     || item.CustomRulesetPath4Singbox != input.CustomRulesetPath4Singbox
                     || item.DomainStrategy != input.DomainStrategy
                     || item.DomainStrategy4Singbox != input.DomainStrategy4Singbox
+                    || item.FinalOutboundTag != input.FinalOutboundTag
                     || item.RuleSet != ruleJson;
                 item.Remarks = input.Remarks;
                 item.Url = input.Url;
                 item.Enabled = input.Enabled;
-                item.Locked = input.Locked;
                 item.CustomIcon = input.CustomIcon;
                 item.CustomRulesetPath4Singbox = input.CustomRulesetPath4Singbox;
                 item.DomainStrategy = input.DomainStrategy;
                 item.DomainStrategy4Singbox = input.DomainStrategy4Singbox;
+                item.FinalOutboundTag = input.FinalOutboundTag;
             }
 
             if (parsedRules.Count == 0)
@@ -743,11 +749,6 @@ public sealed partial class V2rayRuntime
                     {
                         throw new IOException("ServiceLib could not select the fallback routing profile.");
                     }
-                }
-                else
-                {
-                    Config.RoutingBasicItem.RoutingIndexId = string.Empty;
-                    await EnsureConfigSaveSucceededAsync(() => ConfigTextHandler.SaveConfig());
                 }
             }
             return (Removed: true, AffectsCore: item.IsActive);
@@ -842,6 +843,7 @@ public sealed partial class V2rayRuntime
                 active.Enabled,
                 active.DomainStrategy,
                 active.DomainStrategy4Singbox,
+                active.FinalOutboundTag,
                 active.CustomRulesetPath4Singbox,
             });
     }
@@ -1103,8 +1105,7 @@ public sealed partial class V2rayRuntime
                     existingDnsItems,
                     existingRoutingItems,
                     proxy,
-                    token,
-                    Config.RoutingBasicItem.RoutingIndexId),
+                    token),
                 ApplyStagedRegionalPresetAsync,
                 cancellationToken);
         }
@@ -1187,20 +1188,6 @@ public sealed partial class V2rayRuntime
                                     }
                                 }
 
-                                foreach (var itemId in stage.Routing.RemoveItemIds ?? [])
-                                {
-                                    var item = await ConfigDbQuery.GetRoutingItem(itemId);
-                                    if (item is not null)
-                                    {
-                                        await ConfigDbHandler.RemoveRoutingItem(item);
-                                    }
-                                }
-
-                                if (stage.Routing.ClearLegacyRoutingIndex)
-                                {
-                                    Config.RoutingBasicItem.RoutingIndexId = string.Empty;
-                                }
-
                                 var currentRoutes = await ConfigDbQuery.RoutingItems() ?? [];
                                 var hasVersion = stage.Routing.TemplateVersion is { Length: > 0 } version
                                     && currentRoutes.Any(item => item.Remarks?.StartsWith(version, StringComparison.Ordinal) == true);
@@ -1223,16 +1210,6 @@ public sealed partial class V2rayRuntime
                                     if (defaultItem is not null && await ConfigDbHandler.SetDefaultRouting(defaultItem) != 0)
                                     {
                                         throw new IOException("The first staged routing profile could not be activated.");
-                                    }
-                                }
-
-                                if (stage.Routing.ExistingDefaultItemId is { } existingDefaultId)
-                                {
-                                    var existingDefault = currentRoutes.FirstOrDefault(item => item.Id == existingDefaultId);
-                                    if (existingDefault is not null && !existingDefault.IsActive
-                                        && await ConfigDbHandler.SetDefaultRouting(existingDefault) != 0)
-                                    {
-                                        throw new IOException("The migrated default routing profile could not be activated.");
                                     }
                                 }
                             }
@@ -1452,7 +1429,7 @@ public sealed partial class V2rayRuntime
         && (string.IsNullOrEmpty(input.DefUserAgent) || Global.UserAgent.Contains(input.DefUserAgent))
         && Global.SingboxMuxs.Contains(input.Mux4SboxProtocol ?? string.Empty)
         && (string.IsNullOrEmpty(input.Mux4RayXudpProxyUDP443)
-            || input.Mux4RayXudpProxyUDP443 is "reject" or "skip")
+            || Global.XudpProxyUDP443Options.Contains(input.Mux4RayXudpProxyUDP443))
         && (string.IsNullOrEmpty(input.FragmentPackets)
             || Global.FragmentPacketsOptions.Contains(input.FragmentPackets));
 
@@ -1490,15 +1467,17 @@ public sealed partial class V2rayRuntime
         },
         Mux4Ray = new
         {
-            Config.Mux4RayItem.Concurrency,
-            Config.Mux4RayItem.XudpConcurrency,
-            XudpProxyUDP443 = Config.Mux4RayItem.XudpProxyUDP443 ?? string.Empty,
+            Config.Mux4RayUIItem.MaxInnerConns,
+            Config.Mux4RayUIItem.XudpMaxInnerConns,
+            XudpProxyUDP443 = Config.Mux4RayUIItem.XudpProxyUDP443 ?? string.Empty,
+            Config.Mux4RayUIItem.MaxReuseTimes,
+            Config.Mux4RayUIItem.XudpMaxReuseTimes,
         },
         Mux4Sbox = new
         {
-            Protocol = Config.Mux4SboxItem.Protocol ?? string.Empty,
-            Config.Mux4SboxItem.MaxConnections,
-            Config.Mux4SboxItem.Padding,
+            Protocol = Config.Mux4SboxUIItem.Protocol ?? string.Empty,
+            Config.Mux4SboxUIItem.MaxConnections,
+            Config.Mux4SboxUIItem.Padding,
         },
         Config.HysteriaItem.UpMbps,
         Config.HysteriaItem.DownMbps,
@@ -1787,8 +1766,10 @@ public sealed partial class V2rayRuntime
         var fragmentDelays = input.FragmentDelays ?? [];
         return AreCoreSettingsOptionsValid(input)
             && Global.LogLevels.Contains(input.Loglevel ?? string.Empty, StringComparer.OrdinalIgnoreCase)
-            && input.Mux4RayConcurrency is >= 0 and <= 1024
-            && input.Mux4RayXudpConcurrency is >= 0 and <= 1024
+            && input.Mux4RayMaxInnerConns is >= 0 and <= 1024
+            && input.Mux4RayXudpMaxInnerConns is >= 0 and <= 1024
+            && input.Mux4RayMaxReuseTimes is >= 0 and <= 65535
+            && input.Mux4RayXudpMaxReuseTimes is >= 0 and <= 65535
             && input.Hy2UpMbps >= 0
             && input.Hy2DownMbps >= 0
             && fragmentLengths.All(value => Utils.TryParseRange(value, 0, int.MaxValue, out _, out _))
@@ -1805,11 +1786,13 @@ public sealed partial class V2rayRuntime
         Config.CoreBasicItem.DefUserAgent = input.DefUserAgent?.Trim() ?? string.Empty;
         Config.CoreBasicItem.SendThrough = input.SendThrough?.Trim();
         Config.CoreBasicItem.BindInterface = input.BindInterface?.Trim();
-        Config.Mux4RayItem.Concurrency = input.Mux4RayConcurrency is > 0 ? input.Mux4RayConcurrency : null;
-        Config.Mux4RayItem.XudpConcurrency = input.Mux4RayXudpConcurrency is > 0 ? input.Mux4RayXudpConcurrency : null;
-        Config.Mux4RayItem.XudpProxyUDP443 = input.Mux4RayXudpProxyUDP443;
-        Config.Mux4SboxItem.Protocol = input.Mux4SboxProtocol ?? string.Empty;
-        Config.Mux4SboxItem.Padding = input.Mux4SboxPadding;
+        Config.Mux4RayUIItem.MaxInnerConns = input.Mux4RayMaxInnerConns is > 0 ? input.Mux4RayMaxInnerConns : null;
+        Config.Mux4RayUIItem.XudpMaxInnerConns = input.Mux4RayXudpMaxInnerConns is > 0 ? input.Mux4RayXudpMaxInnerConns : null;
+        Config.Mux4RayUIItem.XudpProxyUDP443 = input.Mux4RayXudpProxyUDP443;
+        Config.Mux4RayUIItem.MaxReuseTimes = input.Mux4RayMaxReuseTimes is > 0 ? input.Mux4RayMaxReuseTimes : null;
+        Config.Mux4RayUIItem.XudpMaxReuseTimes = input.Mux4RayXudpMaxReuseTimes is > 0 ? input.Mux4RayXudpMaxReuseTimes : null;
+        Config.Mux4SboxUIItem.Protocol = input.Mux4SboxProtocol.NullIfEmpty();
+        Config.Mux4SboxUIItem.Padding = input.Mux4SboxPadding;
         Config.CoreBasicItem.EnableCacheFile4Sbox = input.EnableCacheFile4Sbox;
         Config.HysteriaItem.UpMbps = input.Hy2UpMbps;
         Config.HysteriaItem.DownMbps = input.Hy2DownMbps;

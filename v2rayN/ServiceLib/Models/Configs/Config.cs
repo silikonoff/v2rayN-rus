@@ -22,12 +22,13 @@ public class Config
     public HappyEyeballs4RayItem HappyEyeballs4RayItem { get; set; }
     public HysteriaItem HysteriaItem { get; set; }
     public KcpItem KcpItem { get; set; }
-    public Mux4RayItem Mux4RayItem { get; set; }
-    public Mux4SboxItem Mux4SboxItem { get; set; }
+    public Mux4RayUIItem Mux4RayUIItem { get; set; }
+    public Mux4SboxUIItem Mux4SboxUIItem { get; set; }
     public MsgUIItem MsgUIItem { get; set; }
     public RoutingBasicItem RoutingBasicItem { get; set; }
     public SimpleDNSItem SimpleDNSItem { get; set; }
     public SpeedTestItem SpeedTestItem { get; set; }
+    public SubscriptionWorkflowItem SubscriptionWorkflowItem { get; set; }
     public SystemProxyItem SystemProxyItem { get; set; }
     public TunModeItem TunModeItem { get; set; }
     public UIItem UiItem { get; set; }

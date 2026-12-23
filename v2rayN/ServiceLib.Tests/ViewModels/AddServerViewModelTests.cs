@@ -135,4 +135,49 @@ public class AddServerViewModelTests
         await extra.XdriveS3PathStyle.Should().BeEqualTo(false);
         await extra.XdriveExtra.Should().BeEqualTo("{\"concurrency\":8}");
     }
+
+    [Test]
+    public async Task AddServerViewModel_ShouldDisableAutoMux_WhenSwitchingAwayFromXdrive()
+    {
+        CoreConfigTestFactory.BindAppManagerConfig(CoreConfigTestFactory.CreateConfig());
+
+        var profile = new ProfileItem
+        {
+            IndexId = "test-node",
+            ConfigType = EConfigType.VLESS,
+            Address = "example.com",
+            Port = 443,
+            Network = nameof(ETransport.xdrive),
+        };
+
+        var vm = new AddServerViewModel(profile);
+        await vm.MuxEnabled4Ray.Should().BeTrue();
+
+        vm.Network = nameof(ETransport.raw);
+
+        await vm.MuxEnabled4Ray.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task AddServerViewModel_ShouldKeepManualMux_WhenSwitchingNonXdriveTransports()
+    {
+        CoreConfigTestFactory.BindAppManagerConfig(CoreConfigTestFactory.CreateConfig());
+
+        var profile = new ProfileItem
+        {
+            IndexId = "test-node",
+            ConfigType = EConfigType.VLESS,
+            Address = "example.com",
+            Port = 443,
+            Network = nameof(ETransport.raw),
+        };
+        profile.SetMuxExtra(new MuxExtraItem { Xray = new() { Enabled = true } });
+
+        var vm = new AddServerViewModel(profile);
+        await vm.MuxEnabled4Ray.Should().BeTrue();
+
+        vm.Network = nameof(ETransport.ws);
+
+        await vm.MuxEnabled4Ray.Should().BeTrue();
+    }
 }

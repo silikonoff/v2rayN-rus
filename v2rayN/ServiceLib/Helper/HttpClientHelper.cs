@@ -54,17 +54,12 @@ public class HttpClientHelper
                 UseCookies = false,
                 ConnectTimeout = Global.DirectDownloadConnect,
             };
+            handler.SslOptions.RemoteCertificateValidationCallback = CertPemManager.Instance.ValidateRemoteCertificate;
         }
         else
         {
             var port = AppManager.Instance.GetLocalPort(EInboundProtocol.socks);
             handler = CreateProxySocketsHttpHandler(port);
-        }
-        var certificateChainPolicy = CertPemManager.Instance.BuildCertificateChainPolicy();
-        if (certificateChainPolicy != null)
-        {
-            handler.SslOptions.CertificateChainPolicy = certificateChainPolicy;
-            handler.SslOptions.RemoteCertificateValidationCallback = null;
         }
         return handler;
     }
@@ -85,12 +80,7 @@ public class HttpClientHelper
             Proxy = proxy,
             ConnectTimeout = Global.ProxyDownloadConnect,
         };
-        var certificateChainPolicy = CertPemManager.Instance.BuildCertificateChainPolicy();
-        if (certificateChainPolicy != null)
-        {
-            handler.SslOptions.CertificateChainPolicy = certificateChainPolicy;
-            handler.SslOptions.RemoteCertificateValidationCallback = null;
-        }
+        handler.SslOptions.RemoteCertificateValidationCallback = CertPemManager.Instance.ValidateRemoteCertificate;
         return handler;
     }
 
@@ -135,6 +125,8 @@ public class HttpClientHelper
         : DelegatingHandler(primaryHandler)
     {
         private readonly HttpMessageInvoker _fallbackInvoker = new(fallbackHandler);
+
+        private bool _disposed;
 
         protected override async Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request, CancellationToken cancellationToken)
@@ -202,11 +194,16 @@ public class HttpClientHelper
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing)
+            if (!disposing || _disposed)
             {
-                _fallbackInvoker.Dispose();
+                return;
             }
-            base.Dispose(disposing);
+            _disposed = true;
+            // DelegatingHandler skips disposing InnerHandler once a request has been sent,
+            // so the primary handler would never be released. base.Dispose is not called on
+            // purpose: it would release InnerHandler a second time when no request has started.
+            _fallbackInvoker.Dispose();
+            InnerHandler?.Dispose();
         }
     }
 

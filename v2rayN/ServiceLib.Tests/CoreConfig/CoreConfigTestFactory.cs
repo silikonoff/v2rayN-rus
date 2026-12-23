@@ -21,10 +21,10 @@ internal static class CoreConfigTestFactory
                 {
                     DomainStrategy = Global.AsIs,
                     DomainStrategy4Singbox = string.Empty,
-                    RoutingIndexId = string.Empty,
                 },
             GuiItem = new GUIItem { EnableStatistics = false, DisplayRealTimeSpeed = false, EnableLog = false },
             MsgUIItem = new MsgUIItem(),
+            SubscriptionWorkflowItem = new(),
             UiItem =
                 new UIItem
                 {
@@ -33,7 +33,7 @@ internal static class CoreConfigTestFactory
                     MainColumnItem = [],
                     WindowSizeItem = []
                 },
-            ConstItem = new ConstItem(),
+            ConstItem = new(),
             SpeedTestItem = new SpeedTestItem
             {
                 SpeedPingTestUrl = Global.SpeedPingTestUrls.First(),
@@ -42,8 +42,12 @@ internal static class CoreConfigTestFactory
                 MixedConcurrencyCount = 1,
                 IPAPIUrl = string.Empty,
             },
-            Mux4RayItem = new Mux4RayItem { Concurrency = 8, XudpConcurrency = 16, XudpProxyUDP443 = "reject" },
-            Mux4SboxItem = new Mux4SboxItem { Protocol = Global.SingboxMuxs.First(), MaxConnections = 8 },
+            Mux4RayUIItem = new Mux4RayUIItem
+            {
+                MaxInnerConns = 8,
+                XudpMaxInnerConns = 8,
+            },
+            Mux4SboxUIItem = new Mux4SboxUIItem { MaxStreams = 8 },
             HysteriaItem = new HysteriaItem { UpMbps = 100, DownMbps = 100 },
             ClashUIItem = new ClashUIItem { ConnectionsColumnItem = [] },
             SystemProxyItem =

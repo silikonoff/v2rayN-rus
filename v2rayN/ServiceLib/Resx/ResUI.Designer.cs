@@ -610,6 +610,96 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
+        ///   查找类似 Subscription Update Workflow 的本地化字符串。
+        /// </summary>
+        public static string LvSubscriptionWorkflow {
+            get {
+                return ResourceManager.GetString("LvSubscriptionWorkflow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Remove invalid 的本地化字符串。
+        /// </summary>
+        public static string LvSubscriptionWorkflowAutoRemoveInvalid {
+            get {
+                return ResourceManager.GetString("LvSubscriptionWorkflowAutoRemoveInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Sort by delay 的本地化字符串。
+        /// </summary>
+        public static string LvSubscriptionWorkflowAutoSort {
+            get {
+                return ResourceManager.GetString("LvSubscriptionWorkflowAutoSort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Test real delay after update 的本地化字符串。
+        /// </summary>
+        public static string LvSubscriptionWorkflowAutoTest {
+            get {
+                return ResourceManager.GetString("LvSubscriptionWorkflowAutoTest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 The workflow has been completed 的本地化字符串。
+        /// </summary>
+        public static string LvSubscriptionWorkflowCompleted {
+            get {
+                return ResourceManager.GetString("LvSubscriptionWorkflowCompleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 No enabled subscriptions 的本地化字符串。
+        /// </summary>
+        public static string LvSubscriptionWorkflowNoSubscriptions {
+            get {
+                return ResourceManager.GetString("LvSubscriptionWorkflowNoSubscriptions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Run Workflow 的本地化字符串。
+        /// </summary>
+        public static string LvSubscriptionWorkflowRun {
+            get {
+                return ResourceManager.GetString("LvSubscriptionWorkflowRun", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 The workflow is running in the background, please wait patiently 的本地化字符串。
+        /// </summary>
+        public static string LvSubscriptionWorkflowRunTips {
+            get {
+                return ResourceManager.GetString("LvSubscriptionWorkflowRunTips", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Please select a subscription 的本地化字符串。
+        /// </summary>
+        public static string LvSubscriptionWorkflowSelectNone {
+            get {
+                return ResourceManager.GetString("LvSubscriptionWorkflowSelectNone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Update with proxy 的本地化字符串。
+        /// </summary>
+        public static string LvSubscriptionWorkflowUpdateWithProxy {
+            get {
+                return ResourceManager.GetString("LvSubscriptionWorkflowUpdateWithProxy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Delay (ms) 的本地化字符串。
         /// </summary>
         public static string LvTestDelay {
@@ -1618,6 +1708,15 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
+        ///   查找类似 Remove insecure configs 的本地化字符串。
+        /// </summary>
+        public static string menuRemoveInsecureServer {
+            get {
+                return ResourceManager.GetString("menuRemoveInsecureServer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Remove invalid by test results 的本地化字符串。
         /// </summary>
         public static string menuRemoveInvalidServerResult {
@@ -2176,6 +2275,33 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
+        ///   查找类似 Final outbound node {0} error: {1}. Fallback to proxy node only. 的本地化字符串。
+        /// </summary>
+        public static string MsgFinalOutboundNodeError {
+            get {
+                return ResourceManager.GetString("MsgFinalOutboundNodeError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Final outbound node {0} not found. Fallback to proxy node only. 的本地化字符串。
+        /// </summary>
+        public static string MsgFinalOutboundNodeNotFound {
+            get {
+                return ResourceManager.GetString("MsgFinalOutboundNodeNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Final outbound node {0} warning: {1} 的本地化字符串。
+        /// </summary>
+        public static string MsgFinalOutboundNodeWarning {
+            get {
+                return ResourceManager.GetString("MsgFinalOutboundNodeWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Got subscription content successfully 的本地化字符串。
         /// </summary>
         public static string MsgGetSubscriptionSuccessfully {
@@ -2257,11 +2383,65 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
+        ///   查找类似 Insecure config detected: the VLESS connection to a public address does not use TLS, REALITY, or encryption. 的本地化字符串。
+        /// </summary>
+        public static string MsgInsecureXrayNode {
+            get {
+                return ResourceManager.GetString("MsgInsecureXrayNode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 The {0} property is invalid, please check 的本地化字符串。
         /// </summary>
         public static string MsgInvalidProperty {
             get {
                 return ResourceManager.GetString("MsgInvalidProperty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 MUX uses max_connections mode, max_streams ({0}) will be ignored 的本地化字符串。
+        /// </summary>
+        public static string MsgMuxMaxStreamsIgnored {
+            get {
+                return ResourceManager.GetString("MsgMuxMaxStreamsIgnored", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 MUX uses max_streams mode, min_streams ({0}) will be ignored 的本地化字符串。
+        /// </summary>
+        public static string MsgMuxMinStreamsIgnored {
+            get {
+                return ResourceManager.GetString("MsgMuxMinStreamsIgnored", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 MUX min_streams ({0}) requires max_connections &gt; 0, it will be ignored 的本地化字符串。
+        /// </summary>
+        public static string MsgMuxMinStreamsRequiresMaxConnections {
+            get {
+                return ResourceManager.GetString("MsgMuxMinStreamsRequiresMaxConnections", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 {0} does not support MUX in Xray, fallback to using ordinary connections 的本地化字符串。
+        /// </summary>
+        public static string MsgMuxNotSupport4Ray {
+            get {
+                return ResourceManager.GetString("MsgMuxNotSupport4Ray", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 {0} does not support MUX in sing-box, fallback to using ordinary connections 的本地化字符串。
+        /// </summary>
+        public static string MsgMuxNotSupport4Sbox {
+            get {
+                return ResourceManager.GetString("MsgMuxNotSupport4Sbox", resourceCulture);
             }
         }
         
@@ -2316,6 +2496,15 @@ namespace ServiceLib.Resx {
         public static string MsgParsingSuccessfully {
             get {
                 return ResourceManager.GetString("MsgParsingSuccessfully", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 {0} insecure configs have been removed 的本地化字符串。
+        /// </summary>
+        public static string MsgRemoveInsecureServerResult {
+            get {
+                return ResourceManager.GetString("MsgRemoveInsecureServerResult", resourceCulture);
             }
         }
         
@@ -2649,6 +2838,24 @@ namespace ServiceLib.Resx {
         public static string RemoveServer {
             get {
                 return ResourceManager.GetString("RemoveServer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 The catch-all rule was converted to the final outbound. 的本地化字符串。
+        /// </summary>
+        public static string RoutingRuleCatchAllMigrated {
+            get {
+                return ResourceManager.GetString("RoutingRuleCatchAllMigrated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 A rule without any condition is not allowed. Set the outbound as the final outbound instead. 的本地化字符串。
+        /// </summary>
+        public static string RoutingRuleCatchAllNotAllowed {
+            get {
+                return ResourceManager.GetString("RoutingRuleCatchAllNotAllowed", resourceCulture);
             }
         }
         
@@ -3385,6 +3592,15 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
+        ///   查找类似 Final outbound 的本地化字符串。
+        /// </summary>
+        public static string TbFinalOutboundTag {
+            get {
+                return ResourceManager.GetString("TbFinalOutboundTag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Fingerprint 的本地化字符串。
         /// </summary>
         public static string TbFingerprint {
@@ -4015,7 +4231,97 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
-        ///   查找类似 (Domain or IP or Proc Name) and Port and Protocol and Inbound Tag =&gt; Outbound Tag 的本地化字符串。
+        ///   查找类似 Match Conditions (AND) 的本地化字符串。
+        /// </summary>
+        public static string TbRuleConditionHeader {
+            get {
+                return ResourceManager.GetString("TbRuleConditionHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 All 的本地化字符串。
+        /// </summary>
+        public static string TbRuleFieldAll {
+            get {
+                return ResourceManager.GetString("TbRuleFieldAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Domain 的本地化字符串。
+        /// </summary>
+        public static string TbRuleFieldDomain {
+            get {
+                return ResourceManager.GetString("TbRuleFieldDomain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Inbound Tag 的本地化字符串。
+        /// </summary>
+        public static string TbRuleFieldInboundTag {
+            get {
+                return ResourceManager.GetString("TbRuleFieldInboundTag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 IP 的本地化字符串。
+        /// </summary>
+        public static string TbRuleFieldIp {
+            get {
+                return ResourceManager.GetString("TbRuleFieldIp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Network 的本地化字符串。
+        /// </summary>
+        public static string TbRuleFieldNetwork {
+            get {
+                return ResourceManager.GetString("TbRuleFieldNetwork", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Outbound Tag 的本地化字符串。
+        /// </summary>
+        public static string TbRuleFieldOutboundTag {
+            get {
+                return ResourceManager.GetString("TbRuleFieldOutboundTag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Port 的本地化字符串。
+        /// </summary>
+        public static string TbRuleFieldPort {
+            get {
+                return ResourceManager.GetString("TbRuleFieldPort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Process 的本地化字符串。
+        /// </summary>
+        public static string TbRuleFieldProcess {
+            get {
+                return ResourceManager.GetString("TbRuleFieldProcess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Protocol 的本地化字符串。
+        /// </summary>
+        public static string TbRuleFieldProtocol {
+            get {
+                return ResourceManager.GetString("TbRuleFieldProtocol", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Domain + IP + Proc Name + Port + Protocol + Inbound Tag =&gt; Outbound 的本地化字符串。
         /// </summary>
         public static string TbRuleMatchingTips {
             get {
@@ -4726,7 +5032,7 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
-        ///   查找类似 Xray Mux concurrency 的本地化字符串。
+        ///   查找类似 Xray Mux maxInnerConns 的本地化字符串。
         /// </summary>
         public static string TbSettingsMux4RayConcurrency {
             get {
@@ -4735,11 +5041,29 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
-        ///   查找类似 Xray Mux XUDP concurrency 的本地化字符串。
+        ///   查找类似 Xray Mux maxReuseTimes 的本地化字符串。
+        /// </summary>
+        public static string TbSettingsMux4RayMaxReuseTimes {
+            get {
+                return ResourceManager.GetString("TbSettingsMux4RayMaxReuseTimes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Xray Mux XUDP maxInnerConns 的本地化字符串。
         /// </summary>
         public static string TbSettingsMux4RayXudpConcurrency {
             get {
                 return ResourceManager.GetString("TbSettingsMux4RayXudpConcurrency", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Xray Mux XUDP maxReuseTimes 的本地化字符串。
+        /// </summary>
+        public static string TbSettingsMux4RayXudpMaxReuseTimes {
+            get {
+                return ResourceManager.GetString("TbSettingsMux4RayXudpMaxReuseTimes", resourceCulture);
             }
         }
         
@@ -4749,6 +5073,51 @@ namespace ServiceLib.Resx {
         public static string TbSettingsMux4RayXudpProxyUDP443 {
             get {
                 return ResourceManager.GetString("TbSettingsMux4RayXudpProxyUDP443", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 sing-box Mux setting 的本地化字符串。
+        /// </summary>
+        public static string TbSettingsMux4Sbox {
+            get {
+                return ResourceManager.GetString("TbSettingsMux4Sbox", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Max connections 的本地化字符串。
+        /// </summary>
+        public static string TbSettingsMux4SboxMaxConnections {
+            get {
+                return ResourceManager.GetString("TbSettingsMux4SboxMaxConnections", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Max streams 的本地化字符串。
+        /// </summary>
+        public static string TbSettingsMux4SboxMaxStreams {
+            get {
+                return ResourceManager.GetString("TbSettingsMux4SboxMaxStreams", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Min streams 的本地化字符串。
+        /// </summary>
+        public static string TbSettingsMux4SboxMinStreams {
+            get {
+                return ResourceManager.GetString("TbSettingsMux4SboxMinStreams", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Padding 的本地化字符串。
+        /// </summary>
+        public static string TbSettingsMux4SboxPadding {
+            get {
+                return ResourceManager.GetString("TbSettingsMux4SboxPadding", resourceCulture);
             }
         }
         

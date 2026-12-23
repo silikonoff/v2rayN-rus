@@ -16,7 +16,8 @@ public sealed record SubscriptionInput(
     string? NextProfile = null,
     int? PreSocksPort = null,
     ECoreType? CustomCoreType = null,
-    string? PreResolver = null);
+    string? PreResolver = null,
+    ESubItemType? Type = null);
 
 public sealed record SubscriptionView(
     string Id,
@@ -36,7 +37,8 @@ public sealed record SubscriptionView(
     string? NextProfile,
     int? PreSocksPort,
     string? CustomCoreType,
-    string? PreResolver);
+    string? PreResolver,
+    ESubItemType Type);
 
 public sealed record SubscriptionMutationResult(bool Success, string Code, string MessageKey, SubscriptionView? Data);
 
@@ -106,9 +108,11 @@ public sealed record CoreSettingsView(
     string? DefUserAgent,
     string? SendThrough,
     string? BindInterface,
-    int? Mux4RayConcurrency,
-    int? Mux4RayXudpConcurrency,
+    int? Mux4RayMaxInnerConns,
+    int? Mux4RayXudpMaxInnerConns,
     string? Mux4RayXudpProxyUDP443,
+    int? Mux4RayMaxReuseTimes,
+    int? Mux4RayXudpMaxReuseTimes,
     string? Mux4SboxProtocol,
     bool? Mux4SboxPadding,
     bool EnableCacheFile4Sbox,
@@ -196,9 +200,11 @@ public sealed record CoreSettingsInput(
     string? DefUserAgent,
     string? SendThrough,
     string? BindInterface,
-    int? Mux4RayConcurrency,
-    int? Mux4RayXudpConcurrency,
+    int? Mux4RayMaxInnerConns,
+    int? Mux4RayXudpMaxInnerConns,
     string? Mux4RayXudpProxyUDP443,
+    int? Mux4RayMaxReuseTimes,
+    int? Mux4RayXudpMaxReuseTimes,
     string? Mux4SboxProtocol,
     bool? Mux4SboxPadding,
     bool EnableCacheFile4Sbox,
