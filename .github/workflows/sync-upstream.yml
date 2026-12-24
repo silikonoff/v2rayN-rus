@@ -35,3 +35,20 @@ jobs:
         run: python scripts/check_docs.py
       - name: Push if upstream changed
         run: git push origin HEAD:refs/heads/master
+      - name: Test Preview link generation
+        run: python -B scripts/test_update_preview.py
+      - name: Refresh official Preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B scripts/update_preview.py
+      - name: Publish Preview links if changed
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "Preview links are up to date"
+            exit 0
+          fi
+          python scripts/check_docs.py
+          git add -- README.md
+          git diff --cached --check
+          git commit -m "Update official Preview download links"
+          git push origin HEAD:refs/heads/master

@@ -14,6 +14,8 @@ PROTECTED = (
     "scripts/check_docs.py",
     "scripts/sync_upstream.py",
     "scripts/test_sync_upstream.py",
+    "scripts/update_preview.py",
+    "scripts/test_update_preview.py",
     "package-debian-x86.sh",
     "package-rhel-x86.sh",
 )
